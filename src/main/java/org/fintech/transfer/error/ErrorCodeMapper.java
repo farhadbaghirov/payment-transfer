@@ -6,10 +6,6 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class ErrorCodeMapper {
-
-    private ErrorCodeMapper() {
-    }
-
     private static final Map<ErrorCode, HttpStatus> httpStatuses = new HashMap<>();
 
     public static void addHttpMappings(Map<ErrorCode, HttpStatus> statusMappings) {

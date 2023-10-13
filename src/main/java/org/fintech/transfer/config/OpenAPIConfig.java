@@ -9,7 +9,6 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class OpenAPIConfig {
 
-
     @Bean
     public OpenAPI myOpenAPI() {
         Contact contact = new Contact();
@@ -20,7 +19,6 @@ public class OpenAPIConfig {
                 .version("1.0")
                 .contact(contact)
                 .description("This API exposes endpoints to make transfer and view accounts and their transactions.");
-
         return new OpenAPI().info(info);
     }
 }

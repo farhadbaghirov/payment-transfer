@@ -39,7 +39,7 @@ class PaymentTransferControllerConcurrentTest extends BaseControllerTest {
 
 
     @Test
-    @DisplayName("Concurrent Transfers Between Two Account('account-3' sends to 'account-4') ")
+    @DisplayName("Concurrent Transfers Between Two Account('account-1' sends to 'account-2') ")
     @Sql(scripts = {"/transfers-delete.sql", "/accounts-insert.sql"}, executionPhase = BEFORE_TEST_METHOD)
     void concurrentTransfersBetweenTwoAccount() throws ExecutionException, InterruptedException {
         //Arrange
