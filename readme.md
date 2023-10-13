@@ -22,6 +22,7 @@ This microservice provides a simple RESTful API for transferring money between a
 You can explore and test the API using Swagger UI:
 
 Swagger UI URL: http://localhost:8080/api/swagger-ui/index.html#/
+
 Swagger DOCS URL: http://localhost:8080/api/v3/api-docs
 
 ## Endpoints
@@ -36,4 +37,17 @@ This microservice includes the following endpoints:
 `GET /api/accounts/{accountId}/transactions`: Retrieve transaction history for a specific account.
 
 ## Mock Data
-We have ten accounts(account-1...account-10)  and each of them has 10000 amount in its balance
+There are ten accounts in DB
+
+| Account ID | Amount       |
+|------------|--------------|
+| account-1  | 10000        |
+| account-2  | 10000        |
+| account-3  | 10000        |
+| account-4  | 10000        |
+| account-5  | 10000        |
+| account-6  | 10000        |
+| account-7  | 10000        |
+| account-8  | 10000        |
+| account-9  | 10000        |
+| account-10 | 10000        |
