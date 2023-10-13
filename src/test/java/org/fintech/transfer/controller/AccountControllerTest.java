@@ -1,0 +1,197 @@
+package org.fintech.transfer.controller;
+
+import org.assertj.core.api.Assertions;
+import org.fintech.transfer.error.ErrorResponse;
+import org.fintech.transfer.model.AccountDTO;
+import org.fintech.transfer.model.TransactionDTO;
+import org.fintech.transfer.model.TransferDTO;
+import org.fintech.transfer.util.BaseControllerTest;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.ResponseEntity;
+import org.springframework.test.context.jdbc.Sql;
+
+import java.math.BigDecimal;
+import java.util.List;
+
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.*;
+import static org.springframework.http.HttpStatus.NOT_FOUND;
+import static org.springframework.http.HttpStatus.OK;
+import static org.springframework.test.context.jdbc.Sql.ExecutionPhase.BEFORE_TEST_METHOD;
+
+class AccountControllerTest extends BaseControllerTest {
+
+    @Test
+    @DisplayName("List of Accounts is returned in '/accounts' API")
+    @Sql(scripts = {"/transfers-delete.sql", "/accounts-insert.sql"}, executionPhase = BEFORE_TEST_METHOD)
+    void listOfAccounts() {
+        //Arrange
+
+        //Act
+        ResponseEntity<List<AccountDTO>> responseEntity = makeGetRequest("/accounts", new ParameterizedTypeReference<List<AccountDTO>>() {
+        });
+
+        //Assert
+        assertThat(responseEntity.getStatusCode(), is(equalTo(OK)));
+        assertThat(responseEntity.getBody(), containsInAnyOrder(
+                new AccountDTO("account-1", "Account 1", new BigDecimal("10000.00")),
+                new AccountDTO("account-2", "Account 2", new BigDecimal("10000.00")),
+                new AccountDTO("account-3", "Account 3", new BigDecimal("10000.00")),
+                new AccountDTO("account-4", "Account 4", new BigDecimal("10000.00")),
+                new AccountDTO("account-5", "Account 5", new BigDecimal("10000.00")),
+                new AccountDTO("account-6", "Account 6", new BigDecimal("10000.00")),
+                new AccountDTO("account-7", "Account 7", new BigDecimal("10000.00")),
+                new AccountDTO("account-8", "Account 8", new BigDecimal("10000.00")),
+                new AccountDTO("account-9", "Account 9", new BigDecimal("10000.00")),
+                new AccountDTO("account-10", "Account 10", new BigDecimal("10000.00"))
+        ));
+    }
+
+
+    @Test
+    @DisplayName("Account Not Found in '/accounts/${accountId}' API")
+    @Sql(scripts = {"/transfers-delete.sql", "/accounts-insert.sql"}, executionPhase = BEFORE_TEST_METHOD)
+    void accountNotFoundInFindAccountByAccountId() {
+        //Arrange
+
+        String nonExistentAccount = "nonExistentAccount";
+        //Act
+        ResponseEntity<ErrorResponse> responseEntity = makeGetRequest("/accounts/"+nonExistentAccount, new ParameterizedTypeReference<ErrorResponse>() {
+        });
+
+        //Assert
+        assertThat(responseEntity.getStatusCode(), is(equalTo(NOT_FOUND)));
+
+        ErrorResponse errorResponse = responseEntity.getBody();
+        assertThat(errorResponse.getCode(),is(equalTo("TRNSFR-0130")));
+        assertThat(errorResponse.getDescription(),is(equalTo("Account not Found")));
+    }
+
+    @Test
+    @DisplayName("Account Found in '/accounts/${accountId}' API")
+    @Sql(scripts = {"/transfers-delete.sql", "/accounts-insert.sql"}, executionPhase = BEFORE_TEST_METHOD)
+    void accountFoundInFindAccountByAccountId() {
+        //Arrange
+
+        String account = "account-1";
+        //Act
+        ResponseEntity<AccountDTO> responseEntity = makeGetRequest("/accounts/"+account, new ParameterizedTypeReference<AccountDTO>() {
+        });
+
+        //Assert
+        assertThat(responseEntity.getStatusCode(), is(equalTo(OK)));
+
+
+        assertThat(responseEntity.getBody(),is(equalTo(new AccountDTO("account-1", "Account 1", new BigDecimal("10000.00")))));
+    }
+
+
+
+    @Test
+    @DisplayName("Account Not Found in '/accounts/${accountId}/transactions' API")
+    @Sql(scripts = {"/transfers-delete.sql", "/accounts-insert.sql"}, executionPhase = BEFORE_TEST_METHOD)
+    void accountFoundInFindTransactionsByAccountId() {
+        //Arrange
+        String nonExistentAccount = "nonExistentAccount";
+
+        //Act
+        ResponseEntity<ErrorResponse> responseEntity = makeGetRequest("/accounts/"+nonExistentAccount+"/transactions", new ParameterizedTypeReference<ErrorResponse>() {
+        });
+
+        //Assert
+        assertThat(responseEntity.getStatusCode(), is(equalTo(NOT_FOUND)));
+
+        ErrorResponse errorResponse = responseEntity.getBody();
+        assertThat(errorResponse.getCode(),is(equalTo("TRNSFR-0130")));
+        assertThat(errorResponse.getDescription(),is(equalTo("Account not Found")));
+    }
+
+
+    @Test
+    @DisplayName("Transactions Found in '/accounts/${accountId}/transactions' API")
+    @Sql(scripts = {"/transfers-delete.sql", "/accounts-insert.sql"}, executionPhase = BEFORE_TEST_METHOD)
+    void transactionsFoundInFindTransactionsByAccountId() {
+        //Arrange
+        String senderAccountId = "account-1";
+        String recipientAccountId = "account-2";
+        transferMoney("account-1","account-2",new BigDecimal("1.51"),"desc1");
+        transferMoney("account-1","account-2",new BigDecimal("2.51"),"desc2");
+        transferMoney("account-1","account-2",new BigDecimal("3.51"),"desc3");
+
+        //Act
+        ResponseEntity<List<TransactionDTO>> senderTransactions = makeGetRequest("/accounts/"+senderAccountId+"/transactions", new ParameterizedTypeReference<List<TransactionDTO>>() {});
+        ResponseEntity<List<TransactionDTO>> recipientTransactions = makeGetRequest("/accounts/"+recipientAccountId+"/transactions", new ParameterizedTypeReference<>() {});
+
+        //Assert
+        assertThat(senderTransactions.getStatusCode(), is(equalTo(OK)));
+
+        //we ignore "id", "createdOn" fields becuase it can't be predicted, one of them is db incremental, other is OffsetDateTime.now()
+        Assertions.assertThat(senderTransactions.getBody())
+                .usingRecursiveComparison()
+                .ignoringFields("id", "createdOn")
+                .isEqualTo( List.of(
+                                TransactionDTO.builder()
+                                        .senderAccountId("account-1")
+                                        .recipientAccountId("account-2")
+                                        .amount(new BigDecimal("1.51"))
+                                        .description("desc1")
+                                        .build(),
+                        TransactionDTO.builder()
+                                .senderAccountId("account-1")
+                                .recipientAccountId("account-2")
+                                .amount(new BigDecimal("2.51"))
+                                .description("desc2")
+                                .build(),
+                        TransactionDTO.builder()
+                                .senderAccountId("account-1")
+                                .recipientAccountId("account-2")
+                                .amount(new BigDecimal("3.51"))
+                                .description("desc3")
+                                .build()
+
+                        )
+                );
+
+
+        Assertions.assertThat(recipientTransactions.getBody())
+                .usingRecursiveComparison()
+                .ignoringFields("id", "createdOn")
+                .isEqualTo( List.of(
+                                TransactionDTO.builder()
+                                        .senderAccountId("account-1")
+                                        .recipientAccountId("account-2")
+                                        .amount(new BigDecimal("1.51"))
+                                        .description("desc1")
+                                        .build(),
+                                TransactionDTO.builder()
+                                        .senderAccountId("account-1")
+                                        .recipientAccountId("account-2")
+                                        .amount(new BigDecimal("2.51"))
+                                        .description("desc2")
+                                        .build(),
+                                TransactionDTO.builder()
+                                        .senderAccountId("account-1")
+                                        .recipientAccountId("account-2")
+                                        .amount(new BigDecimal("3.51"))
+                                        .description("desc3")
+                                        .build()
+
+                        )
+                );
+
+    }
+
+    private ResponseEntity<Void> transferMoney(String senderAccountId, String recipientAccountId, BigDecimal amount, String description) {
+        TransferDTO request = TransferDTO.builder()
+                .senderAccountId(senderAccountId)
+                .recipientAccountId(recipientAccountId)
+                .amount(amount)
+                .description(description)
+                .build();
+        return makePostRequest("/transfer", request, new ParameterizedTypeReference<>() {});
+    }
+
+
+}

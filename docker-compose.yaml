@@ -1,0 +1,29 @@
+version: '3.2'
+
+services:
+  postgres:
+    image: postgis/postgis:12-3.1
+    container_name: postgres
+    restart: always
+    environment:
+     - POSTGRES_PASSWORD=postgres
+     - POSTGRES_DB=payment_transfer_db
+    ports:
+     - "5432:5432"
+    healthcheck:
+      test: "pg_isready -q -h postgres"
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  payment-transfer-ms:
+    build: .
+    environment:
+      - DEBUG=1
+      - SPRING_DATASOURCE_USERNAME=postgres
+      - SPRING_DATASOURCE_PASSWORD=postgres
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/payment_transfer_db
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8080:8080"

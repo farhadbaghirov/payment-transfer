@@ -1,0 +1,10 @@
+INSERT INTO account (id, holder_name, balance) VALUES ('account-1', 'Account 1', 10000.00);
+INSERT INTO account (id, holder_name, balance) VALUES ('account-2', 'Account 2', 10000.00);
+INSERT INTO account (id, holder_name, balance) VALUES ('account-3', 'Account 3', 10000.00);
+INSERT INTO account (id, holder_name, balance) VALUES ('account-4', 'Account 4', 10000.00);
+INSERT INTO account (id, holder_name, balance) VALUES ('account-5', 'Account 5', 10000.00);
+INSERT INTO account (id, holder_name, balance) VALUES ('account-6', 'Account 6', 10000.00);
+INSERT INTO account (id, holder_name, balance) VALUES ('account-7', 'Account 7', 10000.00);
+INSERT INTO account (id, holder_name, balance) VALUES ('account-8', 'Account 8', 10000.00);
+INSERT INTO account (id, holder_name, balance) VALUES ('account-9', 'Account 9', 10000.00);
+INSERT INTO account (id, holder_name, balance) VALUES ('account-10', 'Account 10', 10000.00);

@@ -1,0 +1,66 @@
+databaseChangeLog:
+  - changeSet:
+      id: 1
+      author: farhadbaghirov
+      changes:
+        - createTable:
+            tableName: account
+            columns:
+              - column:
+                  name: id
+                  type: VARCHAR(20)
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: account_id_pk
+              - column:
+                  name: holder_name
+                  type: VARCHAR(30)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: balance
+                  type: DECIMAL(10, 2)
+                  constraints:
+                    nullable: false
+
+
+  - changeSet:
+      id: 2
+      author: farhadbaghirov
+      changes:
+        - createTable:
+            tableName: transaction
+            columns:
+              - column:
+                  name: id
+                  type: BIGSERIAL
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: transaction_id_pk
+              - column:
+                  name: sender_account_id
+                  type: VARCHAR(20)
+                  constraints:
+                    nullable: false
+                    foreignKeyName: sender_account_id_fk
+                    references: account(id)
+              - column:
+                  name: recipient_account_id
+                  type: VARCHAR(20)
+                  constraints:
+                    nullable: false
+                    foreignKeyName: recipient_account_id_fk
+                    references: account(id)
+              - column:
+                  name: amount
+                  type: DECIMAL(10, 2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_on
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: description
+                  type: VARCHAR(255)
