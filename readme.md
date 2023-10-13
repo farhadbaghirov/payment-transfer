@@ -39,15 +39,15 @@ This microservice includes the following endpoints:
 ## Mock Data
 There are ten accounts in DB
 
-| Account ID | Amount       |
-|------------|--------------|
-| account-1  | 10000        |
-| account-2  | 10000        |
-| account-3  | 10000        |
-| account-4  | 10000        |
-| account-5  | 10000        |
-| account-6  | 10000        |
-| account-7  | 10000        |
-| account-8  | 10000        |
-| account-9  | 10000        |
-| account-10 | 10000        |
+| Account ID | Balance |
+|------------|---------|
+| account-1  | 10000   |
+| account-2  | 10000   |
+| account-3  | 10000   |
+| account-4  | 10000   |
+| account-5  | 10000   |
+| account-6  | 10000   |
+| account-7  | 10000   |
+| account-8  | 10000   |
+| account-9  | 10000   |
+| account-10 | 10000   |
