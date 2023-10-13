@@ -58,7 +58,7 @@ class AccountControllerTest extends BaseControllerTest {
 
         String nonExistentAccount = "nonExistentAccount";
         //Act
-        ResponseEntity<ErrorResponse> responseEntity = makeGetRequest("/accounts/"+nonExistentAccount, new ParameterizedTypeReference<ErrorResponse>() {
+        ResponseEntity<ErrorResponse> responseEntity = makeGetRequest("/accounts/"+nonExistentAccount, new ParameterizedTypeReference<>() {
         });
 
         //Assert

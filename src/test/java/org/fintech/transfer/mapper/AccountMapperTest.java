@@ -62,7 +62,7 @@ class AccountMapperTest {
 
 
     @Test
-    void toTransactionD44TOList() {
+    void toAccountDTOList() {
         //Arrange
         List<AccountEntity> byAccountId = List.of(
                 AccountEntity.builder()

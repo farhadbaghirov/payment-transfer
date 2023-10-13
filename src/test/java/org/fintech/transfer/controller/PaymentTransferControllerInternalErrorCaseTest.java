@@ -53,7 +53,6 @@ class PaymentTransferControllerInternalErrorCaseTest extends BaseControllerTest 
         assertThat(body.getCode(), is(equalTo("TRNSFR-0100")));
         assertThat(body.getDescription(), is(equalTo("Internal Error")));
 
-
     }
 
 

@@ -27,7 +27,7 @@ class PaymentTransferMapperTest {
 
 
     @Test
-    void toTransactionD44TOList() {
+    void toTransactionEntity() {
         //Arrange
         TransferDTO request = TransferDTO.builder()
                 .senderAccountId("senderAccountId")
