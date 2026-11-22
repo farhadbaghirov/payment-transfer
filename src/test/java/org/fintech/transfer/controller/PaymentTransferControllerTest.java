@@ -228,6 +228,93 @@ class PaymentTransferControllerTest extends BaseControllerTest {
         assertThat(transactions, hasSize(1));
     }
 
+
+    @Test
+    @DisplayName("Same Account Transfer")
+    @Sql(scripts = {"/transfers-delete.sql", "/accounts-insert.sql"}, executionPhase = BEFORE_TEST_METHOD)
+    void sameAccountTransfer() {
+        //Arrange
+        BigDecimal amount = new BigDecimal("30.00");
+        TransferDTO request = TransferDTO.builder()
+                .senderAccountId("account-1")
+                .recipientAccountId("account-1")
+                .amount(amount)
+                .description("my transfer")
+                .build();
+
+        //ACT
+        ResponseEntity<ErrorResponse> responseEntity = makePostRequest("/transfer", request, new ParameterizedTypeReference<>() {
+        });
+
+
+        //Assert
+        assertThat(responseEntity.getStatusCode(), is(equalTo(BAD_REQUEST)));
+
+        ErrorResponse responseBody = responseEntity.getBody();
+        assertThat(responseBody, is(notNullValue()));
+        assertThat(responseBody.getCode(), is(equalTo("TRNSFR-0101")));
+        assertThat(responseBody.getDescription(), is(equalTo("Sender and recipient accounts must be different")));
+        assertThat(getBalanceForAccount("account-1"), is(comparesEqualTo(new BigDecimal("10000.00"))));
+        List<TransactionEntity> transactions = transactionRepository.findAll(Example.of(TransactionEntity.builder()
+                .senderAccountId("account-1")
+                .recipientAccountId("account-1")
+                .build()));
+
+        assertThat(transactions, is(empty()));
+    }
+
+
+    @Test
+    @DisplayName("Same Account Transfer with Insufficient Funds")
+    void sameAccountTransferWithInsufficientFunds() {
+        //Arrange
+        TransferDTO request = TransferDTO.builder()
+                .senderAccountId("account-1")
+                .recipientAccountId("account-1")
+                .amount(new BigDecimal("100000"))
+                .description("my transfer")
+                .build();
+
+        //ACT
+        ResponseEntity<ErrorResponse> responseEntity = makePostRequest("/transfer", request, new ParameterizedTypeReference<>() {
+        });
+
+
+        //Assert
+        assertThat(responseEntity.getStatusCode(), is(equalTo(BAD_REQUEST)));
+
+        ErrorResponse responseBody = responseEntity.getBody();
+        assertThat(responseBody, is(notNullValue()));
+        assertThat(responseBody.getCode(), is(equalTo("TRNSFR-0101")));
+        assertThat(responseBody.getDescription(), is(equalTo("Sender and recipient accounts must be different")));
+    }
+
+
+    @Test
+    @DisplayName("Same Non-Existing Account Transfer")
+    void sameNonExistingAccountTransfer() {
+        //Arrange
+        TransferDTO request = TransferDTO.builder()
+                .senderAccountId("nonExistAccount")
+                .recipientAccountId("nonExistAccount")
+                .amount(new BigDecimal("1"))
+                .description("my transfer")
+                .build();
+
+        //ACT
+        ResponseEntity<ErrorResponse> responseEntity = makePostRequest("/transfer", request, new ParameterizedTypeReference<>() {
+        });
+
+
+        //Assert
+        assertThat(responseEntity.getStatusCode(), is(equalTo(BAD_REQUEST)));
+
+        ErrorResponse responseBody = responseEntity.getBody();
+        assertThat(responseBody, is(notNullValue()));
+        assertThat(responseBody.getCode(), is(equalTo("TRNSFR-0101")));
+        assertThat(responseBody.getDescription(), is(equalTo("Sender and recipient accounts must be different")));
+    }
+
     private BigDecimal getBalanceForAccount(String accountId) {
         return accountRepository.findById(accountId).orElseThrow().getBalance();
     }

@@ -31,6 +31,10 @@ public class PaymentTransferService {
         String recipientAccountId = request.getRecipientAccountId();
         BigDecimal amount = request.getAmount();
 
+        if (senderAccountId.equals(recipientAccountId)) {
+            throw new LocalizedException(VALIDATION_FAILED, "error.sameAccountTransfer");
+        }
+
         AccountEntity senderAccount = accountRepository.findByIdForUpdate(senderAccountId)
                 .orElseThrow(() -> new LocalizedException(SENDER_ACCOUNT_NOT_FOUND, "error.senderAccountNotFound"));
         AccountEntity recipientAccount = accountRepository.findByIdForUpdate(recipientAccountId)
