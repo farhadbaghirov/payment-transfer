@@ -135,8 +135,8 @@ class AccountControllerTest extends BaseControllerTest {
                                 TransactionDTO.builder()
                                         .senderAccountId("account-1")
                                         .recipientAccountId("account-2")
-                                        .amount(new BigDecimal("1.51"))
-                                        .description("desc1")
+                                        .amount(new BigDecimal("3.51"))
+                                        .description("desc3")
                                         .build(),
                         TransactionDTO.builder()
                                 .senderAccountId("account-1")
@@ -147,8 +147,8 @@ class AccountControllerTest extends BaseControllerTest {
                         TransactionDTO.builder()
                                 .senderAccountId("account-1")
                                 .recipientAccountId("account-2")
-                                .amount(new BigDecimal("3.51"))
-                                .description("desc3")
+                                .amount(new BigDecimal("1.51"))
+                                .description("desc1")
                                 .build()
 
                         )
@@ -162,8 +162,8 @@ class AccountControllerTest extends BaseControllerTest {
                                 TransactionDTO.builder()
                                         .senderAccountId("account-1")
                                         .recipientAccountId("account-2")
-                                        .amount(new BigDecimal("1.51"))
-                                        .description("desc1")
+                                        .amount(new BigDecimal("3.51"))
+                                        .description("desc3")
                                         .build(),
                                 TransactionDTO.builder()
                                         .senderAccountId("account-1")
@@ -174,13 +174,31 @@ class AccountControllerTest extends BaseControllerTest {
                                 TransactionDTO.builder()
                                         .senderAccountId("account-1")
                                         .recipientAccountId("account-2")
-                                        .amount(new BigDecimal("3.51"))
-                                        .description("desc3")
+                                        .amount(new BigDecimal("1.51"))
+                                        .description("desc1")
                                         .build()
 
                         )
                 );
 
+    }
+
+    @Test
+    @DisplayName("Transactions with same createdOn are ordered by id desc in '/accounts/${accountId}/transactions' API")
+    @Sql(scripts = {"/transfers-delete.sql", "/accounts-insert.sql", "/transactions-same-created-on-insert.sql"}, executionPhase = BEFORE_TEST_METHOD)
+    void transactionsWithSameCreatedOnOrderedByIdDescInFindTransactionsByAccountId() {
+        //Arrange
+        String accountId = "account-1";
+
+        //Act
+        ResponseEntity<List<TransactionDTO>> transactions = makeGetRequest("/accounts/"+accountId+"/transactions", new ParameterizedTypeReference<>() {});
+
+        //Assert
+        assertThat(transactions.getStatusCode(), is(equalTo(OK)));
+
+        Assertions.assertThat(transactions.getBody())
+                .extracting(TransactionDTO::getId)
+                .containsExactly(9L, 5L);
     }
 
     private ResponseEntity<Void> transferMoney(String senderAccountId, String recipientAccountId, BigDecimal amount, String description) {
