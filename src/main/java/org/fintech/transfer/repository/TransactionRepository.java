@@ -11,7 +11,7 @@ import java.util.List;
 @Repository
 public interface TransactionRepository extends JpaRepository<TransactionEntity,Long> {
 
-    @Query("select t from TransactionEntity t where (t.senderAccountId =:accountId or t.recipientAccountId =:accountId) ")
+    @Query("select t from TransactionEntity t where (t.senderAccountId =:accountId or t.recipientAccountId =:accountId) order by t.createdOn desc, t.id desc")
     List<TransactionEntity> findByAccountId(String accountId);
 
 }
