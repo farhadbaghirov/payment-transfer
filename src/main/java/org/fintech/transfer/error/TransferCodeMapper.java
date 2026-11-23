@@ -16,6 +16,7 @@ public class TransferCodeMapper {
             SENDER_ACCOUNT_NOT_FOUND,HttpStatus.NOT_FOUND,
             RECIPIENT_ACCOUNT_NOT_FOUND,HttpStatus.NOT_FOUND,
             INSUFFICIENT_FUNDS,HttpStatus.CONFLICT,
+            IDEMPOTENCY_KEY_CONFLICT,HttpStatus.CONFLICT,
             ACCOUNT_NOT_FOUND,HttpStatus.NOT_FOUND
     );
 

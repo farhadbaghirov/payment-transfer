@@ -2,4 +2,6 @@ databaseChangeLog:
   - include:
       file: db/changelog/transfer-ddl.yaml
   - include:
+      file: db/changelog/idempotency-key-ddl.yaml
+  - include:
       file: db/changelog/accounts.sql

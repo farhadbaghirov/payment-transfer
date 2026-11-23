@@ -6,6 +6,7 @@ public enum TransferErrorCodes  implements BaseTransferErrorCode {
     SENDER_ACCOUNT_NOT_FOUND(120),
     RECIPIENT_ACCOUNT_NOT_FOUND(121),
     INSUFFICIENT_FUNDS(122),
+    IDEMPOTENCY_KEY_CONFLICT(123),
     ACCOUNT_NOT_FOUND(130);
     private final int number;
 
