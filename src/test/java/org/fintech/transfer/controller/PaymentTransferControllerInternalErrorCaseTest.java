@@ -40,7 +40,7 @@ class PaymentTransferControllerInternalErrorCaseTest extends BaseControllerTest 
                 .amount(amount)
                 .description("my transfer")
                 .build();
-        doThrow(new RuntimeException("not caught runtime exception")).when(paymentTransferService).transferMoney(ArgumentMatchers.any(TransferDTO.class));
+        doThrow(new RuntimeException("not caught runtime exception")).when(paymentTransferService).transferMoney(ArgumentMatchers.any(TransferDTO.class), ArgumentMatchers.nullable(String.class));
 
         //ACT
         ResponseEntity<ErrorResponse> responseEntity = makePostRequest("/transfer", request, new ParameterizedTypeReference<>() {

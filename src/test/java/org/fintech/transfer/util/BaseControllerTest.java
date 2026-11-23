@@ -10,6 +10,7 @@ import org.springframework.http.*;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 public class BaseControllerTest {
@@ -27,8 +28,15 @@ public class BaseControllerTest {
     }
 
     protected  <R, P> ResponseEntity<R> makePostRequest(String resourcePath, P request, ParameterizedTypeReference<R> responseType) {
+        return makePostRequest(resourcePath, request, responseType, Collections.emptyMap());
+    }
+
+    protected  <R, P> ResponseEntity<R> makePostRequest(String resourcePath, P request, ParameterizedTypeReference<R> responseType, Map<String, String> extraHeaders) {
+        HttpHeaders headers = new HttpHeaders();
+        headers.putAll(HEADERS);
+        extraHeaders.forEach(headers::set);
         String url = "http://localhost:" + serverPort + resourcePath;
-        return restTemplate.exchange(url, HttpMethod.POST, new HttpEntity<>(request, HEADERS), responseType);
+        return restTemplate.exchange(url, HttpMethod.POST, new HttpEntity<>(request, headers), responseType);
     }
 
     protected <T> ResponseEntity<T> makeGetRequest(String resourcePath, ParameterizedTypeReference<T> responseType) {
