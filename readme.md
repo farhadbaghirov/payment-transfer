@@ -38,6 +38,8 @@ This microservice includes the following endpoints:
 
 `GET /api/cities`: Retrieve the list of Azerbaijan cities.
 
+`GET /api/countries`: Retrieve the list of world countries.
+
 ## Mock Data
 There are ten accounts in DB
 
