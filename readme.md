@@ -36,6 +36,8 @@ This microservice includes the following endpoints:
 
 `GET /api/accounts/{accountId}/transactions`: Retrieve transaction history for a specific account.
 
+`GET /api/cities`: Retrieve the list of Azerbaijan cities.
+
 ## Mock Data
 There are ten accounts in DB
 
