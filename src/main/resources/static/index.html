@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Payment Transfer</title>
+    <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+<header class="app-header">
+    <div class="container header-inner">
+        <div>
+            <h1>Payment Transfer</h1>
+            <p class="tagline">Move money between accounts, browse history, and refund transactions.</p>
+        </div>
+        <div class="header-meta">
+            <span id="version-badge" class="badge">version …</span>
+            <a class="link" href="swagger-ui/index.html" target="_blank" rel="noopener">Swagger UI</a>
+        </div>
+    </div>
+</header>
+
+<main class="container">
+    <div class="grid">
+        <section class="card" id="transfer-section">
+            <h2>New Transfer</h2>
+            <form id="transfer-form" autocomplete="off">
+                <div class="field">
+                    <label for="sender">Sender account</label>
+                    <select id="sender" name="senderAccountId" required></select>
+                </div>
+                <div class="field">
+                    <label for="recipient">Recipient account</label>
+                    <select id="recipient" name="recipientAccountId" required></select>
+                </div>
+                <div class="field">
+                    <label for="amount">Amount</label>
+                    <input id="amount" name="amount" type="number" min="0.01" step="0.01" required
+                           placeholder="0.00" />
+                    <p id="fee-estimate" class="hint">Fee estimate appears here.</p>
+                </div>
+                <div class="field">
+                    <label for="description">Description</label>
+                    <input id="description" name="description" type="text" required
+                           placeholder="What is this transfer for?" />
+                </div>
+                <p id="limits-hint" class="hint"></p>
+                <button type="submit" class="btn btn-primary" id="transfer-submit">Transfer</button>
+            </form>
+            <div id="transfer-result" class="result" role="status" aria-live="polite"></div>
+        </section>
+
+        <section class="card" id="accounts-section">
+            <h2>Accounts</h2>
+            <div id="accounts-toolbar" class="toolbar">
+                <button type="button" class="btn btn-ghost" id="refresh-accounts">Refresh</button>
+            </div>
+            <ul id="account-list" class="account-list"></ul>
+            <div id="account-pagination" class="pagination"></div>
+        </section>
+
+        <section class="card" id="account-details-section">
+            <h2>Account Details</h2>
+            <div id="account-details">
+                <p class="muted">Select an account to see its details and transaction history.</p>
+            </div>
+            <h3>Transaction History</h3>
+            <div id="account-history">
+                <p class="muted">No account selected.</p>
+            </div>
+        </section>
+    </div>
+
+    <div class="grid grid-cards">
+        <section class="card">
+            <h2>Limits</h2>
+            <div id="limits" class="key-value"></div>
+        </section>
+
+        <section class="card">
+            <h2>FAQ</h2>
+            <div id="faq" class="faq-list"></div>
+        </section>
+
+        <section class="card">
+            <h2>Working Hours</h2>
+            <div id="working-hours" class="key-value"></div>
+        </section>
+    </div>
+
+    <div class="grid grid-cards">
+        <section class="card">
+            <h2>Cities</h2>
+            <ul id="cities" class="chip-list"></ul>
+        </section>
+
+        <section class="card">
+            <h2>Countries</h2>
+            <ul id="countries" class="chip-list"></ul>
+        </section>
+
+        <section class="card">
+            <h2>Banks</h2>
+            <ul id="banks" class="chip-list"></ul>
+        </section>
+
+        <section class="card">
+            <h2>Currencies</h2>
+            <ul id="currencies" class="chip-list"></ul>
+        </section>
+    </div>
+</main>
+
+<footer class="app-footer">
+    <div class="container">
+        <p>Payment Transfer microservice demo UI. Served from the same Spring Boot application as the REST API.</p>
+    </div>
+</footer>
+
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
