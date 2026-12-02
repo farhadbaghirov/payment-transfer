@@ -96,3 +96,25 @@ jobs:
           gunzip -c image.tar.gz | docker load
           docker tag payment-transfer:tested "$IMAGE:$GITHUB_SHA"
           docker push "$IMAGE:$GITHUB_SHA"
+
+  deploy-dev:
+    if: github.event_name == 'push'
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    environment:
+      name: dev
+      url: https://dev.34-159-143-137.sslip.io/api/swagger-ui/index.html
+    env:
+      PROJECT: factory-poc-12020413
+      PROVIDER: projects/1033059224853/locations/global/workloadIdentityPools/github/providers/payment-transfer
+      DEV_URL: https://dev.34-159-143-137.sslip.io
+    steps:
+      - uses: actions/checkout@v7
+      - name: Open the tunnel to dev
+        run: ./deploy/dev/tunnel.sh
+      - name: Deploy and check
+        run: ./deploy/dev/deploy.sh "ghcr.io/${{ github.repository }}:${{ github.sha }}"
