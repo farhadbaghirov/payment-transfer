@@ -48,8 +48,8 @@ public class PaymentTransferService {
             throw new LocalizedException(INSUFFICIENT_FUNDS, "error.insufficientFunds");
         }
 
-        senderAccount.setBalance(senderBalance.subtract(amount));//depit
-        recipientAccount.setBalance(amount.add(recipientBalance));//credit
+        senderAccount.setBalance(senderBalance.subtract(amount));
+        recipientAccount.setBalance(amount.add(recipientBalance));
         log.info("AFTER TRANSFER: Sender balance : {}, Recipient balance : {}", senderAccount.getBalance(), recipientAccount.getBalance());
 
         TransactionEntity transaction = mapper.toTransactionEntity(request);
