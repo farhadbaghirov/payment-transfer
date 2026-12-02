@@ -20,6 +20,7 @@ public class TransactionDTO {
     private BigDecimal amount;
     private OffsetDateTime createdOn;
     private String description;
+    private Long reversalOfTransactionId;
 }
 
 
