@@ -1,0 +1,18 @@
+apiVersion: apiserver.config.k8s.io/v1
+kind: AuthenticationConfiguration
+anonymous:
+  enabled: false
+jwt:
+  - issuer:
+      url: https://token.actions.githubusercontent.com
+      audiences: [payment-transfer-dev]
+    claimValidationRules:
+      - claim: repository_id
+        requiredValue: "704594948"
+      - claim: ref
+        requiredValue: refs/heads/main
+      - claim: environment
+        requiredValue: dev
+    claimMappings:
+      username:
+        expression: "'github:' + claims.repository_id"

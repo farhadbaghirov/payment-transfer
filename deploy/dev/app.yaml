@@ -1,0 +1,59 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: payment-transfer
+  namespace: dev
+spec:
+  selector:
+    app: payment-transfer
+  ports:
+    - port: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payment-transfer
+  namespace: dev
+spec:
+  replicas: 1
+  progressDeadlineSeconds: 180
+  strategy:
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: payment-transfer
+  template:
+    metadata:
+      labels:
+        app: payment-transfer
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: payment-transfer
+          image: IMAGE
+          env:
+            - name: SPRING_DATASOURCE_URL
+              value: jdbc:postgresql://postgres:5432/payment_transfer_db
+            - name: SPRING_DATASOURCE_USERNAME
+              value: postgres
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: db
+                  key: password
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /api/accounts
+              port: 8080
+            periodSeconds: 5
+            timeoutSeconds: 3
+          resources:
+            requests:
+              cpu: 200m
+              memory: 384Mi
+            limits:
+              memory: 768Mi
