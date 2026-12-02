@@ -88,13 +88,11 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: image
-      - uses: docker/login-action@v4
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
       - name: Push image
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           gunzip -c image.tar.gz | docker load
           docker tag payment-transfer:tested "$IMAGE:$GITHUB_SHA"
           docker push "$IMAGE:$GITHUB_SHA"
