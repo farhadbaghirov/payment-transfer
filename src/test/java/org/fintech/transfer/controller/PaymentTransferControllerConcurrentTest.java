@@ -1,5 +1,6 @@
 package org.fintech.transfer.controller;
 
+import org.fintech.transfer.model.TransactionDTO;
 import org.fintech.transfer.model.TransferDTO;
 import org.fintech.transfer.repository.AccountRepository;
 import org.fintech.transfer.util.BaseControllerTest;
@@ -28,7 +29,7 @@ import java.util.stream.Stream;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.*;
 import static org.springframework.http.HttpStatus.CONFLICT;
-import static org.springframework.http.HttpStatus.NO_CONTENT;
+import static org.springframework.http.HttpStatus.CREATED;
 import static org.springframework.test.context.jdbc.Sql.ExecutionPhase.BEFORE_TEST_METHOD;
 
 
@@ -53,10 +54,10 @@ class PaymentTransferControllerConcurrentTest extends BaseControllerTest {
                 .build();
 
         //ACT
-        List<CompletableFuture<ResponseEntity<Void>>> completableFutureList = new ArrayList<>();
+        List<CompletableFuture<ResponseEntity<TransactionDTO>>> completableFutureList = new ArrayList<>();
         try (ExecutorService executorService = Executors.newFixedThreadPool(Math.max(Runtime.getRuntime().availableProcessors() - 1, 1))) {
             for (int i = 0; i < concurrentRequests; i++) {
-                CompletableFuture<ResponseEntity<Void>> completableFuture = CompletableFuture.supplyAsync(() -> makePostRequest("/transfer", request, new ParameterizedTypeReference<>() {
+                CompletableFuture<ResponseEntity<TransactionDTO>> completableFuture = CompletableFuture.supplyAsync(() -> makePostRequest("/transfer", request, new ParameterizedTypeReference<>() {
                 }), executorService);
                 completableFutureList.add(completableFuture);
             }
@@ -65,9 +66,9 @@ class PaymentTransferControllerConcurrentTest extends BaseControllerTest {
 
 
         //Assert
-        for (CompletableFuture<ResponseEntity<Void>> completableFuture : completableFutureList) {
-            ResponseEntity<Void> responseEntity = completableFuture.get();
-            assertThat(responseEntity.getStatusCode(), is(equalTo(NO_CONTENT)));
+        for (CompletableFuture<ResponseEntity<TransactionDTO>> completableFuture : completableFutureList) {
+            ResponseEntity<TransactionDTO> responseEntity = completableFuture.get();
+            assertThat(responseEntity.getStatusCode(), is(equalTo(CREATED)));
         }
         //Assert
         assertThat(getBalanceForAccount("account-1"), is(comparesEqualTo(new BigDecimal("8500.00"))));
@@ -102,7 +103,7 @@ class PaymentTransferControllerConcurrentTest extends BaseControllerTest {
 
 
         //ACT
-        List<CompletableFuture<ResponseEntity<Void>>> completableFutureList = new ArrayList<>();
+        List<CompletableFuture<ResponseEntity<TransactionDTO>>> completableFutureList = new ArrayList<>();
         try (ExecutorService executorService = Executors.newFixedThreadPool(Math.max(Runtime.getRuntime().availableProcessors() - 1, 1))) {
 
             for (Request request : requests) {
@@ -112,7 +113,7 @@ class PaymentTransferControllerConcurrentTest extends BaseControllerTest {
                         .amount(request.getAmount())
                         .description("my transfer desc")
                         .build();
-                CompletableFuture<ResponseEntity<Void>> completableFuture = CompletableFuture.supplyAsync(() -> makePostRequest("/transfer", transferDTO, new ParameterizedTypeReference<>() {
+                CompletableFuture<ResponseEntity<TransactionDTO>> completableFuture = CompletableFuture.supplyAsync(() -> makePostRequest("/transfer", transferDTO, new ParameterizedTypeReference<>() {
                 }), executorService);
                 completableFutureList.add(completableFuture);
             }
@@ -121,9 +122,9 @@ class PaymentTransferControllerConcurrentTest extends BaseControllerTest {
 
 
         //Assert
-        for (CompletableFuture<ResponseEntity<Void>> completableFuture : completableFutureList) {
-            ResponseEntity<Void> responseEntity = completableFuture.get();
-            assertThat(responseEntity.getStatusCode(), is(equalTo(NO_CONTENT)));
+        for (CompletableFuture<ResponseEntity<TransactionDTO>> completableFuture : completableFutureList) {
+            ResponseEntity<TransactionDTO> responseEntity = completableFuture.get();
+            assertThat(responseEntity.getStatusCode(), is(equalTo(CREATED)));
         }
 
         assertThat(getBalanceForAccount("account-1"), is(comparesEqualTo(BigDecimal.valueOf(10000).subtract(BigDecimal.valueOf(1.5 * 100 * 9)))));
@@ -164,7 +165,7 @@ class PaymentTransferControllerConcurrentTest extends BaseControllerTest {
 
 
         //ACT
-        List<CompletableFuture<ResponseEntity<Void>>> completableFutureList = new ArrayList<>();
+        List<CompletableFuture<ResponseEntity<TransactionDTO>>> completableFutureList = new ArrayList<>();
         try (ExecutorService executorService = Executors.newFixedThreadPool(Math.max(Runtime.getRuntime().availableProcessors() - 1, 1))) {
 
             for (Request request : requests) {
@@ -174,7 +175,7 @@ class PaymentTransferControllerConcurrentTest extends BaseControllerTest {
                         .amount(request.getAmount())
                         .description("my transfer desc")
                         .build();
-                CompletableFuture<ResponseEntity<Void>> completableFuture = CompletableFuture.supplyAsync(() -> makePostRequest("/transfer", transferDTO, new ParameterizedTypeReference<>() {
+                CompletableFuture<ResponseEntity<TransactionDTO>> completableFuture = CompletableFuture.supplyAsync(() -> makePostRequest("/transfer", transferDTO, new ParameterizedTypeReference<>() {
                 }), executorService);
                 completableFutureList.add(completableFuture);
             }
@@ -183,9 +184,9 @@ class PaymentTransferControllerConcurrentTest extends BaseControllerTest {
 
 
         //Assert
-        for (CompletableFuture<ResponseEntity<Void>> completableFuture : completableFutureList) {
-            ResponseEntity<Void> responseEntity = completableFuture.get();
-            assertThat(responseEntity.getStatusCode(), is(equalTo(NO_CONTENT)));
+        for (CompletableFuture<ResponseEntity<TransactionDTO>> completableFuture : completableFutureList) {
+            ResponseEntity<TransactionDTO> responseEntity = completableFuture.get();
+            assertThat(responseEntity.getStatusCode(), is(equalTo(CREATED)));
         }
 
         assertThat(getBalanceForAccount("account-1"), is(comparesEqualTo(BigDecimal.valueOf(10000).add(BigDecimal.valueOf(1.5 * 100 * 9)))));
@@ -246,10 +247,10 @@ class PaymentTransferControllerConcurrentTest extends BaseControllerTest {
                 .build();
 
         //ACT
-        List<CompletableFuture<ResponseEntity<Void>>> completableFutureList = new ArrayList<>();
+        List<CompletableFuture<ResponseEntity<TransactionDTO>>> completableFutureList = new ArrayList<>();
         try (ExecutorService executorService = Executors.newFixedThreadPool(Math.max(Runtime.getRuntime().availableProcessors() - 1, 1))) {
             for (int i = 0; i < concurrentRequests; i++) {
-                CompletableFuture<ResponseEntity<Void>> completableFuture = CompletableFuture.supplyAsync(() -> makePostRequest("/transfer", request, new ParameterizedTypeReference<>() {
+                CompletableFuture<ResponseEntity<TransactionDTO>> completableFuture = CompletableFuture.supplyAsync(() -> makePostRequest("/transfer", request, new ParameterizedTypeReference<>() {
                 }), executorService);
                 completableFutureList.add(completableFuture);
             }
@@ -258,9 +259,9 @@ class PaymentTransferControllerConcurrentTest extends BaseControllerTest {
 
 
         //Assert
-        Map<HttpStatusCode, List<ResponseEntity<Void>>> responsesByHttpStatusCode = completableFutureList.stream().map(PaymentTransferControllerConcurrentTest::getResultFromCompletableFuture)
+        Map<HttpStatusCode, List<ResponseEntity<TransactionDTO>>> responsesByHttpStatusCode = completableFutureList.stream().map(PaymentTransferControllerConcurrentTest::getResultFromCompletableFuture)
                 .collect(Collectors.groupingBy(ResponseEntity::getStatusCode));
-        assertThat(responsesByHttpStatusCode.get(NO_CONTENT),hasSize(10000));
+        assertThat(responsesByHttpStatusCode.get(CREATED),hasSize(10000));
         assertThat(responsesByHttpStatusCode.get(CONFLICT),hasSize(5000));
         //Assert
         assertThat(getBalanceForAccount("account-1"), is(comparesEqualTo(new BigDecimal("0"))));
@@ -268,7 +269,7 @@ class PaymentTransferControllerConcurrentTest extends BaseControllerTest {
 
     }
 
-    private static ResponseEntity<Void> getResultFromCompletableFuture(CompletableFuture<ResponseEntity<Void>> responseEntityCompletableFuture) {
+    private static ResponseEntity<TransactionDTO> getResultFromCompletableFuture(CompletableFuture<ResponseEntity<TransactionDTO>> responseEntityCompletableFuture) {
         try {
             return responseEntityCompletableFuture.get();
         } catch (InterruptedException e) {

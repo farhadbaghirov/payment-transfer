@@ -1,0 +1,17 @@
+databaseChangeLog:
+  - changeSet:
+      id: 3
+      author: farhadbaghirov
+      changes:
+        - addColumn:
+            tableName: transaction
+            columns:
+              - column:
+                  name: reversal_of_transaction_id
+                  type: BIGINT
+                  constraints:
+                    nullable: true
+                    foreignKeyName: reversal_of_transaction_fk
+                    references: transaction(id)
+                    unique: true
+                    uniqueConstraintName: transaction_reversal_unique

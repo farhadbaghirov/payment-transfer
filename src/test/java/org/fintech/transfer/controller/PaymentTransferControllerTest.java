@@ -2,6 +2,7 @@ package org.fintech.transfer.controller;
 
 import org.fintech.transfer.error.ErrorResponse;
 import org.fintech.transfer.error.ValidationFailedField;
+import org.fintech.transfer.model.TransactionDTO;
 import org.fintech.transfer.model.TransactionEntity;
 import org.fintech.transfer.model.TransferDTO;
 import org.fintech.transfer.repository.AccountRepository;
@@ -210,12 +211,14 @@ class PaymentTransferControllerTest extends BaseControllerTest {
                 .build();
 
         //ACT
-        ResponseEntity<ErrorResponse> responseEntity = makePostRequest("/transfer", request, new ParameterizedTypeReference<>() {
+        ResponseEntity<TransactionDTO> responseEntity = makePostRequest("/transfer", request, new ParameterizedTypeReference<>() {
         });
 
 
         //Assert
-        assertThat(responseEntity.getStatusCode(), is(equalTo(NO_CONTENT)));
+        assertThat(responseEntity.getStatusCode(), is(equalTo(CREATED)));
+        assertThat(responseEntity.getBody(), is(notNullValue()));
+        assertThat(responseEntity.getBody().getId(), is(notNullValue()));
         assertThat(getBalanceForAccount("account-1"), is(comparesEqualTo(new BigDecimal("9900.00"))));
         assertThat(getBalanceForAccount("account-2"), is(comparesEqualTo(new BigDecimal("10100.00"))));
         List<TransactionEntity> transactions = transactionRepository.findAll(Example.of(TransactionEntity.builder()

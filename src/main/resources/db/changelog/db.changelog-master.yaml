@@ -3,3 +3,5 @@ databaseChangeLog:
       file: db/changelog/transfer-ddl.yaml
   - include:
       file: db/changelog/accounts.sql
+  - include:
+      file: db/changelog/refund-ddl.yaml

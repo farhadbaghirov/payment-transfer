@@ -27,5 +27,8 @@ public class TransactionEntity {
     private OffsetDateTime createdOn;
     private String description;
 
+    @Column(name = "reversal_of_transaction_id")
+    private Long reversalOfTransactionId;
+
 }
 
