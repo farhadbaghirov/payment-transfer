@@ -57,7 +57,8 @@ class WebUiTest {
     void servesAppScript() throws Exception {
         mockMvc.perform(get("/js/app.js"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("/transfer")));
+                .andExpect(content().string(containsString("/transfer")))
+                .andExpect(content().string(containsString("transaction.type")));
     }
 
     @Test

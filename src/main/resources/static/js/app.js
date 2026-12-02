@@ -19,6 +19,8 @@
         accountsPage: 0,
         accountsPageSize: 20,
         accountsTotalPages: 0,
+        historyPage: 0,
+        historyPageSize: 20,
         selectedAccountId: null
     };
 
@@ -189,6 +191,7 @@
                 loadAccounts();
                 if (state.selectedAccountId) {
                     loadAccountDetails(state.selectedAccountId);
+                    state.historyPage = 0;
                     loadAccountHistory(state.selectedAccountId);
                 }
             })
@@ -292,6 +295,7 @@
 
     function selectAccount(accountId) {
         state.selectedAccountId = accountId;
+        state.historyPage = 0;
         Array.prototype.forEach.call(document.querySelectorAll("#account-list li"), function (item) {
             item.classList.toggle("selected", item.dataset.accountId === accountId);
         });
@@ -316,9 +320,12 @@
     }
 
     function loadAccountHistory(accountId) {
-        api.get("/accounts/" + encodeURIComponent(accountId) + "/transactions")
-            .then(function (transactions) {
-                renderHistory(accountId, transactions);
+        api.get("/accounts/" + encodeURIComponent(accountId) + "/transactions", {
+            page: state.historyPage,
+            size: state.historyPageSize
+        })
+            .then(function (page) {
+                renderHistory(accountId, page);
             })
             .catch(function (error) {
                 $("#account-history").innerHTML =
@@ -326,7 +333,8 @@
             });
     }
 
-    function renderHistory(accountId, transactions) {
+    function renderHistory(accountId, page) {
+        var transactions = (page && page.content) || [];
         var container = $("#account-history");
         container.innerHTML = "";
 
@@ -345,7 +353,9 @@
         transactions.forEach(function (transaction) {
             var tr = document.createElement("tr");
             var isReversal = !!transaction.reversalOfTransactionId;
-            var outgoing = transaction.senderAccountId === accountId;
+            var outgoing = transaction.type
+                ? transaction.type === "OUTGOING"
+                : transaction.senderAccountId === accountId;
             var counterpart = outgoing ? transaction.recipientAccountId : transaction.senderAccountId;
             var signedAmount = outgoing ? -Number(transaction.amount) : Number(transaction.amount);
 
@@ -354,7 +364,10 @@
                 typeCell.innerHTML =
                     '<span class="tag refund">Refund</span> (of #' + escapeHtml(transaction.reversalOfTransactionId) + ")";
             } else {
-                typeCell.textContent = outgoing ? "Sent" : "Received";
+                typeCell.innerHTML =
+                    '<span class="tag ' + (outgoing ? "outgoing" : "incoming") + '">' +
+                    (outgoing ? "Outgoing" : "Incoming") +
+                    "</span>";
             }
 
             tr.innerHTML =
@@ -384,6 +397,43 @@
 
         table.appendChild(tbody);
         container.appendChild(table);
+
+        renderHistoryPagination(page);
+    }
+
+    function renderHistoryPagination(page) {
+        if (!page) {
+            return;
+        }
+        var container = $("#account-history");
+        var nav = document.createElement("div");
+        nav.className = "pagination";
+
+        var prev = document.createElement("button");
+        prev.className = "btn btn-ghost";
+        prev.textContent = "Previous";
+        prev.disabled = page.number <= 0;
+        prev.addEventListener("click", function () {
+            state.historyPage = page.number - 1;
+            loadAccountHistory(state.selectedAccountId);
+        });
+
+        var next = document.createElement("button");
+        next.className = "btn btn-ghost";
+        next.textContent = "Next";
+        next.disabled = page.number + 1 >= page.totalPages;
+        next.addEventListener("click", function () {
+            state.historyPage = page.number + 1;
+            loadAccountHistory(state.selectedAccountId);
+        });
+
+        var label = document.createElement("span");
+        label.textContent = "Page " + (page.number + 1) + " of " + (page.totalPages || 1);
+
+        nav.appendChild(prev);
+        nav.appendChild(label);
+        nav.appendChild(next);
+        container.appendChild(nav);
     }
 
     function refundTransaction(transactionId, button, accountId) {
@@ -392,6 +442,7 @@
             .then(function () {
                 loadAccounts();
                 loadAccountDetails(accountId);
+                state.historyPage = 0;
                 loadAccountHistory(accountId);
             })
             .catch(function (error) {
