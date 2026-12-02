@@ -21,6 +21,7 @@ public class TransactionDTO {
     private OffsetDateTime createdOn;
     private String description;
     private Long reversalOfTransactionId;
+    private TransactionType type;
 }
 
 

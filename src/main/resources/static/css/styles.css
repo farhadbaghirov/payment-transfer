@@ -317,6 +317,16 @@ table td.num {
     color: #92400e;
 }
 
+.tag.incoming {
+    background: #ecfdf5;
+    color: #065f46;
+}
+
+.tag.outgoing {
+    background: #fef2f2;
+    color: #991b1b;
+}
+
 .key-value {
     font-size: 0.9rem;
 }

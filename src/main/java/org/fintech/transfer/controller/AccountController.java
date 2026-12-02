@@ -13,8 +13,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
-
 import static org.fintech.transfer.error.TransferErrorCodes.VALIDATION_FAILED;
 
 @RequestMapping("/accounts")
@@ -42,7 +40,13 @@ public class AccountController {
     }
 
     @GetMapping("/{accountId}/transactions")
-    public List<TransactionDTO> getTransactionHistory(@PathVariable("accountId") String accountId) {
-        return accountService.getTransactionHistory(accountId);
+    public Page<TransactionDTO> getTransactionHistory(
+            @PathVariable("accountId") String accountId,
+            @RequestParam(name = "page", defaultValue = "0") int page,
+            @RequestParam(name = "size", defaultValue = "" + DEFAULT_PAGE_SIZE) int size) {
+        if (page < 0 || size < 1 || size > MAX_PAGE_SIZE) {
+            throw new LocalizedException(VALIDATION_FAILED, "error.invalidRequest");
+        }
+        return accountService.getTransactionHistory(accountId, PageRequest.of(page, size));
     }
 }

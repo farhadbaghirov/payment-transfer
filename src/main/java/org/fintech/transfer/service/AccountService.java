@@ -5,13 +5,13 @@ import org.fintech.transfer.error.LocalizedException;
 import org.fintech.transfer.mapper.AccountMapper;
 import org.fintech.transfer.model.AccountDTO;
 import org.fintech.transfer.model.TransactionDTO;
+import org.fintech.transfer.model.TransactionType;
 import org.fintech.transfer.repository.AccountRepository;
 import org.fintech.transfer.repository.TransactionRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
 import java.util.Optional;
 
 import static org.fintech.transfer.error.TransferErrorCodes.ACCOUNT_NOT_FOUND;
@@ -35,10 +35,17 @@ public class AccountService {
                 .orElseThrow(() -> new LocalizedException(ACCOUNT_NOT_FOUND, "error.accountNotFound"));
     }
 
-    public List<TransactionDTO> getTransactionHistory(String accountId) {
+    public Page<TransactionDTO> getTransactionHistory(String accountId, Pageable pageable) {
         if (!accountRepository.existsById(accountId)) {
             throw new LocalizedException(ACCOUNT_NOT_FOUND, "error.accountNotFound");
         }
-        return accountMapper.toTransactionDTOList(transactionRepository.findByAccountId(accountId));
+        return transactionRepository.findByAccountId(accountId, pageable)
+                .map(transaction -> {
+                    TransactionDTO dto = accountMapper.toTransactionDTO(transaction);
+                    dto.setType(accountId.equals(transaction.getSenderAccountId())
+                            ? TransactionType.OUTGOING
+                            : TransactionType.INCOMING);
+                    return dto;
+                });
     }
 }
