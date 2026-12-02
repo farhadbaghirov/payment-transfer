@@ -7,6 +7,8 @@ import org.fintech.transfer.model.AccountDTO;
 import org.fintech.transfer.model.TransactionDTO;
 import org.fintech.transfer.repository.AccountRepository;
 import org.fintech.transfer.repository.TransactionRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -22,8 +24,8 @@ public class AccountService {
     private final AccountMapper accountMapper;
 
 
-    public List<AccountDTO> getAllAccounts() {
-        return accountMapper.toAccountDTOList(accountRepository.findAll());
+    public Page<AccountDTO> getAllAccounts(Pageable pageable) {
+        return accountRepository.findAllByOrderByIdAsc(pageable).map(accountMapper::toAccountDTO);
     }
 
     public AccountDTO getAccountDetails(String accountId) {

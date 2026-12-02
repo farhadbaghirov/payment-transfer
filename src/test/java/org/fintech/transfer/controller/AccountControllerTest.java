@@ -17,6 +17,7 @@ import java.util.List;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.*;
+import static org.springframework.http.HttpStatus.BAD_REQUEST;
 import static org.springframework.http.HttpStatus.NOT_FOUND;
 import static org.springframework.http.HttpStatus.OK;
 import static org.springframework.test.context.jdbc.Sql.ExecutionPhase.BEFORE_TEST_METHOD;
@@ -30,13 +31,20 @@ class AccountControllerTest extends BaseControllerTest {
         //Arrange
 
         //Act
-        ResponseEntity<List<AccountDTO>> responseEntity = makeGetRequest("/accounts", new ParameterizedTypeReference<List<AccountDTO>>() {
+        ResponseEntity<PagedAccounts> responseEntity = makeGetRequest("/accounts", new ParameterizedTypeReference<PagedAccounts>() {
         });
 
         //Assert
         assertThat(responseEntity.getStatusCode(), is(equalTo(OK)));
-        assertThat(responseEntity.getBody(), containsInAnyOrder(
+        PagedAccounts page = responseEntity.getBody();
+        assertThat(page, is(notNullValue()));
+        assertThat(page.getTotalElements(), is(10L));
+        assertThat(page.getTotalPages(), is(1));
+        assertThat(page.getNumber(), is(0));
+        assertThat(page.getSize(), is(20));
+        assertThat(page.getContent(), contains(
                 new AccountDTO("account-1", "Account 1", new BigDecimal("10000.00")),
+                new AccountDTO("account-10", "Account 10", new BigDecimal("10000.00")),
                 new AccountDTO("account-2", "Account 2", new BigDecimal("10000.00")),
                 new AccountDTO("account-3", "Account 3", new BigDecimal("10000.00")),
                 new AccountDTO("account-4", "Account 4", new BigDecimal("10000.00")),
@@ -44,9 +52,71 @@ class AccountControllerTest extends BaseControllerTest {
                 new AccountDTO("account-6", "Account 6", new BigDecimal("10000.00")),
                 new AccountDTO("account-7", "Account 7", new BigDecimal("10000.00")),
                 new AccountDTO("account-8", "Account 8", new BigDecimal("10000.00")),
-                new AccountDTO("account-9", "Account 9", new BigDecimal("10000.00")),
-                new AccountDTO("account-10", "Account 10", new BigDecimal("10000.00"))
+                new AccountDTO("account-9", "Account 9", new BigDecimal("10000.00"))
         ));
+    }
+
+    @Test
+    @DisplayName("Accounts are paginated by page and size in '/accounts' API")
+    @Sql(scripts = {"/transfers-delete.sql", "/accounts-insert.sql"}, executionPhase = BEFORE_TEST_METHOD)
+    void accountsPaginatedByPageAndSize() {
+        //Arrange
+
+        //Act
+        ResponseEntity<PagedAccounts> firstPage = makeGetRequest("/accounts?page=0&size=3", new ParameterizedTypeReference<PagedAccounts>() {
+        });
+        ResponseEntity<PagedAccounts> secondPage = makeGetRequest("/accounts?page=1&size=3", new ParameterizedTypeReference<PagedAccounts>() {
+        });
+
+        //Assert
+        assertThat(firstPage.getStatusCode(), is(equalTo(OK)));
+        assertThat(firstPage.getBody().getTotalElements(), is(10L));
+        assertThat(firstPage.getBody().getTotalPages(), is(4));
+        assertThat(firstPage.getBody().getContent(), contains(
+                new AccountDTO("account-1", "Account 1", new BigDecimal("10000.00")),
+                new AccountDTO("account-10", "Account 10", new BigDecimal("10000.00")),
+                new AccountDTO("account-2", "Account 2", new BigDecimal("10000.00"))
+        ));
+
+        assertThat(secondPage.getStatusCode(), is(equalTo(OK)));
+        assertThat(secondPage.getBody().getContent(), contains(
+                new AccountDTO("account-3", "Account 3", new BigDecimal("10000.00")),
+                new AccountDTO("account-4", "Account 4", new BigDecimal("10000.00")),
+                new AccountDTO("account-5", "Account 5", new BigDecimal("10000.00"))
+        ));
+    }
+
+    @Test
+    @DisplayName("Out-of-range page returns empty content in '/accounts' API")
+    @Sql(scripts = {"/transfers-delete.sql", "/accounts-insert.sql"}, executionPhase = BEFORE_TEST_METHOD)
+    void outOfRangePageReturnsEmptyContent() {
+        //Arrange
+
+        //Act
+        ResponseEntity<PagedAccounts> responseEntity = makeGetRequest("/accounts?page=99&size=3", new ParameterizedTypeReference<PagedAccounts>() {
+        });
+
+        //Assert
+        assertThat(responseEntity.getStatusCode(), is(equalTo(OK)));
+        assertThat(responseEntity.getBody().getContent(), is(empty()));
+        assertThat(responseEntity.getBody().getTotalElements(), is(10L));
+    }
+
+    @Test
+    @DisplayName("Invalid pagination params return 400 in '/accounts' API")
+    @Sql(scripts = {"/transfers-delete.sql", "/accounts-insert.sql"}, executionPhase = BEFORE_TEST_METHOD)
+    void invalidPaginationParamsReturnBadRequest() {
+        //Arrange
+
+        //Act & Assert
+        assertThat(makeGetRequest("/accounts?size=0", new ParameterizedTypeReference<ErrorResponse>() {
+        }).getStatusCode(), is(equalTo(BAD_REQUEST)));
+        assertThat(makeGetRequest("/accounts?page=-1", new ParameterizedTypeReference<ErrorResponse>() {
+        }).getStatusCode(), is(equalTo(BAD_REQUEST)));
+        assertThat(makeGetRequest("/accounts?size=101", new ParameterizedTypeReference<ErrorResponse>() {
+        }).getStatusCode(), is(equalTo(BAD_REQUEST)));
+        assertThat(makeGetRequest("/accounts?page=abc", new ParameterizedTypeReference<ErrorResponse>() {
+        }).getStatusCode(), is(equalTo(BAD_REQUEST)));
     }
 
 
@@ -209,6 +279,54 @@ class AccountControllerTest extends BaseControllerTest {
                 .description(description)
                 .build();
         return makePostRequest("/transfer", request, new ParameterizedTypeReference<>() {});
+    }
+
+    public static class PagedAccounts {
+        private List<AccountDTO> content;
+        private long totalElements;
+        private int totalPages;
+        private int number;
+        private int size;
+
+        public List<AccountDTO> getContent() {
+            return content;
+        }
+
+        public void setContent(List<AccountDTO> content) {
+            this.content = content;
+        }
+
+        public long getTotalElements() {
+            return totalElements;
+        }
+
+        public void setTotalElements(long totalElements) {
+            this.totalElements = totalElements;
+        }
+
+        public int getTotalPages() {
+            return totalPages;
+        }
+
+        public void setTotalPages(int totalPages) {
+            this.totalPages = totalPages;
+        }
+
+        public int getNumber() {
+            return number;
+        }
+
+        public void setNumber(int number) {
+            this.number = number;
+        }
+
+        public int getSize() {
+            return size;
+        }
+
+        public void setSize(int size) {
+            this.size = size;
+        }
     }
 
 
