@@ -55,8 +55,6 @@ This microservice includes the following endpoints (all under `/api`):
 
 `GET /api/version`: Retrieve the service version.
 
-`GET /api/cities`: Retrieve the list of Azerbaijan cities.
-
 `GET /api/countries`: Retrieve the list of world countries.
 
 `GET /api/banks`: Retrieve the list of banks.

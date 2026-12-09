@@ -10,7 +10,7 @@
  *   - GET  /fees/estimate?amount=        -> live fee estimate
  *   - GET  /limits                       -> min/max transfer amounts
  *   - GET  /faq, /working-hours, /version
- *   - GET  /cities, /countries, /banks, /currencies
+ *   - GET  /countries, /banks, /currencies
  */
 (function () {
     "use strict";
@@ -507,9 +507,6 @@
     }
 
     function loadReferenceLists() {
-        loadList("/cities", "#cities", function (item) {
-            return item;
-        });
         loadList("/countries", "#countries", function (item) {
             return item.name;
         });
